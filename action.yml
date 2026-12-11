@@ -247,7 +247,7 @@ runs:
     # Publish ER docs to S3
     - name: Publish ER docs
       if: ${{ inputs.skip_publish != 'true' }}
-      uses: digitalservicebund/add-ris-report@a29c70376bdb00fda5a936f0ba5034de43989c58
+      uses: digitalservicebund/add-ris-report@2e053ee44858cb9d29768c419190db30a234d744
       with:
         filePath: _source/${{ inputs.local_artifact_path }}
         reportIsDirectory: true
