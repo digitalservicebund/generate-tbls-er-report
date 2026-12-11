@@ -123,11 +123,6 @@ runs:
         echo "::add-mask::$BUCKET_SECRET_ACCESS_KEY"
         echo "::add-mask::$GH_TOKEN"
         echo "::add-mask::$SLACK_BOT_TOKEN"
-        # Export to GITHUB_ENV so subsequent steps can use ${{ env.* }}
-        # instead of ${{ inputs.* }}, keeping secrets out of expression evaluation.
-        echo "BUCKET_ACCESS_KEY_ID=$BUCKET_ACCESS_KEY_ID" >> "$GITHUB_ENV"
-        echo "BUCKET_SECRET_ACCESS_KEY=$BUCKET_SECRET_ACCESS_KEY" >> "$GITHUB_ENV"
-        echo "SLACK_BOT_TOKEN=$SLACK_BOT_TOKEN" >> "$GITHUB_ENV"
 
     # Check out migration files from the source repo
     # Checked out into _source/ so this step never clobbers the caller's workspace.
@@ -138,6 +133,7 @@ runs:
         ref: ${{ inputs.source_ref }}
         token: ${{ inputs.GH_TOKEN || github.token }}
         path: _source
+        persist-credentials: false
 
     # Create an isolated Docker network
     # --internal: Docker adds no default gateway. Containers on this network can
@@ -252,15 +248,15 @@ runs:
         filePath: _source/${{ inputs.local_artifact_path }}
         reportIsDirectory: true
         destinationDir: ${{ inputs.destination_path }}
-        BUCKET_ACCESS_KEY_ID: ${{ env.BUCKET_ACCESS_KEY_ID }}
-        BUCKET_SECRET_ACCESS_KEY: ${{ env.BUCKET_SECRET_ACCESS_KEY }}
+        BUCKET_ACCESS_KEY_ID: ${{ inputs.BUCKET_ACCESS_KEY_ID }}
+        BUCKET_SECRET_ACCESS_KEY: ${{ inputs.BUCKET_SECRET_ACCESS_KEY }}
 
     # Notify Slack on failure, if information is provided
     - name: Send failure to Slack
       uses: digitalservicebund/notify-on-failure-gha@b8fdda76a38fa8e94cf623ebdd03e4570bc4ceb0 # v1.9.0
       if: ${{ failure() && github.ref == 'refs/heads/main' && inputs.slack_channel_id != '' }}
       with:
-        SLACK_BOT_TOKEN: ${{ env.SLACK_BOT_TOKEN }}
+        SLACK_BOT_TOKEN: ${{ inputs.SLACK_BOT_TOKEN }}
         SLACK_CHANNEL_ID: ${{ inputs.slack_channel_id }}
 
     # Cleanup (always runs)
