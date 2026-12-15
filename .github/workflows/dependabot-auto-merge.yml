@@ -3,7 +3,7 @@ name: Dependabot auto-merge
 on:
   workflow_call:
     secrets:
-      AUTO_MERGE_NEURIS_APP_APP_ID:
+      AUTO_MERGE_NEURIS_APP_CLIENT_ID:
         required: true
       AUTO_MERGE_NEURIS_APP_PRIVATE_KEY:
         required: true
@@ -20,7 +20,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc #v3.4.0
         with:
-          app-id: ${{ secrets.AUTO_MERGE_NEURIS_APP_APP_ID }}
+          app-id: ${{ secrets.AUTO_MERGE_NEURIS_APP_CLIENT_ID }}
           private-key: ${{ secrets.AUTO_MERGE_NEURIS_APP_PRIVATE_KEY }}
 
       - name: Auto-merge updates except major version updates
